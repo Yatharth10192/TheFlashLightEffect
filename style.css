@@ -1,0 +1,145 @@
+:root{
+  --flash-radius: 140px;
+  --flash-soft: 240px; /* soft falloff */
+  --x: 50%;
+  --y: 50%;
+  --overlay-alpha: 0.88;
+}
+
+*{ box-sizing: border-box; margin: 0; padding: 0; }
+
+/* hide native cursor so only spotlight 'feels' like cursor */
+html,body{ height:100%; cursor: none; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }
+
+body{
+  min-height:100%;
+  background: linear-gradient(120deg,#0f172a 0%, #071024 50%, #0b1020 100%);
+  color: #e6eef8;
+  overflow-y: auto;
+  -webkit-font-smoothing:antialiased;
+  position: relative;
+}
+
+/* animated subtle background sheen */
+body::before{
+  content: "";
+  position: fixed;
+  inset: -20%;
+  background: radial-gradient(600px 300px at 10% 10%, rgba(255,255,255,0.03), transparent 10%),
+              radial-gradient(800px 400px at 90% 90%, rgba(255,255,255,0.02), transparent 12%);
+  pointer-events: none;
+  animation: drift 18s linear infinite;
+  z-index: 0;
+}
+@keyframes drift{
+  0%{ transform: translate(0,0) rotate(0deg); }
+  50%{ transform: translate(-6%,3%) rotate(2deg); }
+  100%{ transform: translate(0,0) rotate(0deg); }
+}
+
+/* header */
+.topbar{
+  position: sticky;
+  top:0;
+  z-index: 50;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:1rem;
+  padding:1rem 1.25rem;
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+  backdrop-filter: blur(6px);
+}
+
+.title{ font-size:1.1rem; font-weight:600; color:#fff; letter-spacing:0.2px; }
+
+.controls{ display:flex; gap:0.6rem; align-items:center; }
+
+/* simple controls */
+.control{ display:flex; gap:.6rem; align-items:center; color:#cfe5ff; font-size:.85rem; }
+.control input[type="range"]{ width:140px; accent-color: #8ad0ff; }
+
+/* toggle button */
+.btn{
+  border: none;
+  padding: 0.45rem 0.7rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg,#1f6aa5,#0f4f7a);
+  color: white;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: .85rem;
+  box-shadow: 0 6px 18px rgba(7,18,34,0.5);
+}
+.btn:active{ transform: translateY(1px) }
+
+main.content{ position: relative; z-index: 10; padding: 2rem 1.25rem; max-width: 1000px; margin: 0 auto; }
+
+/* text article */
+article.text{
+  background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  color: #dbeeff;
+  box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+  line-height: 1.8;
+  font-size: 1rem;
+}
+
+/* flashlight overlay - full screen. CSS variables control center and radius */
+#flashlight{
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+
+  /* The overlay is dark but the center (the flashlight) is transparent. We use CSS vars for position and radius. */
+  background:
+    radial-gradient(circle var(--flash-radius, 140px) at var(--x,50%) var(--y,50%),
+      rgba(255,255,255,0) 0%,
+      rgba(0,0,0,0.06) 40%,
+      rgba(0,0,0,var(--overlay-alpha,0.88)) var(--flash-soft,240px)
+    );
+
+  transition: background 60ms linear;
+  mix-blend-mode: normal;
+  will-change: background;
+}
+
+/* subtle glow ring using pseudo-element */
+#flashlight::after{
+  content: "";
+  position: absolute; inset:0;
+  background:
+    radial-gradient(circle calc(var(--flash-radius,140px) + 6px) at var(--x,50%) var(--y,50%),
+      rgba(138,208,255,0.06) 0%,
+      rgba(138,208,255,0) 35%
+    );
+  pointer-events:none;
+  opacity: .9;
+  mix-blend-mode: screen;
+}
+
+/* hint footer */
+.hint{
+  text-align:center;
+  padding: 1.1rem;
+  color: #9ec9ff;
+  font-size: .9rem;
+  opacity: .9;
+}
+
+/* keyboard focus outline for accessibility */
+:focus{ outline: 3px solid rgba(138,208,255,0.18); outline-offset: 2px; border-radius: 6px; }
+
+/* responsive tweaks */
+@media (max-width:640px){
+  .control input[type="range"]{ width: 100px; }
+  article.text{ padding: 1rem; font-size: 0.95rem; }
+  .title{ font-size: 1rem; }
+}
+
+/* respects reduced motion preference */
+@media (prefers-reduced-motion: reduce){
+  body::before, #flashlight{ transition: none; animation: none; }
+}
